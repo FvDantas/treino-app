@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treino - Nova Forma</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: {
+          orange: '#F97316',
+          dark: '#101010'
+        }
+      }
+    }
+  }
+}
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body { background:#f5f5f5; }
+
+.brand-logo{
+  max-height:90px;
+  max-width:160px;
+  background:#fff;
+  padding:10px;
+  border-radius:20px;
+  box-shadow:0 10px 25px rgba(0,0,0,.15);
+}
+
+.watermark-bg{
+  position:fixed;
+  inset:0;
+  background:no-repeat center/100% 100%;
+  opacity:.25;
+  z-index:-1;
+}
+
+.page-container{
+  max-width:210mm;
+  margin:20px auto;
+  min-height:297mm;
+  padding:30px;
+  background:rgba(255,255,255,.4);
+  box-shadow:0 4px 6px rgba(0,0,0,.1);
+}
+
+/* === TABELA / INPUTS MAIS MODERNOS === */
+table { font-size: 14px; }
+
+table input{
+  border-radius:8px;
+  padding:4px 6px;
+}
+
+table input:focus{
+  background:#fff7ed;
+  outline:none;
+}
+
+@media print{
+  @page{size:A4;margin:0}
+  body{margin:0;-webkit-print-color-adjust:exact}
+  .no-print{display:none!important}
+  .page-container{margin:0;padding:1cm;box-shadow:none;background:transparent}
+  .workout-section{break-inside:avoid;page-break-inside:avoid}
+  table,th,td{border:1px solid #000;border-collapse:collapse}
+}
+</style>
+</head>
+
+<body class="font-sans text-neutral-800">
+
+<!-- BOTÕES -->
+<div class="fixed bottom-6 right-6 no-print flex gap-3">
+
+  <!-- NOVO BOTÃO: NOVO TREINO -->
+  <button onclick="novoTreino()"
+    class="bg-gray-700 text-white font-bold py-4 px-6 rounded-full shadow-lg flex gap-2">
+    <i class="fas fa-plus"></i> Novo Treino
+  </button>
+
+  <!-- BOTÃO ORIGINAL PDF (com função alterada) -->
+  <button onclick="gerarPdf()"
+    class="bg-brand-orange text-white font-bold py-4 px-6 rounded-full shadow-lg flex gap-2">
+    <i class="fas fa-print"></i> Gerar Treino
+  </button>
+
+</div>
+
+<div class="watermark-bg" id="bg-layer"></div>
+
+<div class="page-container">
+<div class="content-wrapper">
+
+<!-- HEADER -->
+<header class="mb-6 border-b-4 border-brand-orange pb-4 flex justify-between items-start">
+  <div>
+    <h1 class="text-4xl font-black italic uppercase tracking-tighter">
+      <span class="text-brand-orange">NOVA</span>
+      <span class="text-brand-dark">FORMA</span>
+    </h1>
+    <p class="text-xs font-bold tracking-[0.35em] uppercase text-gray-600 mt-1">ACADEMIA</p>
+
+    <div class="flex gap-4 mt-3 w-full items-end">
+      <div class="flex gap-2 w-2/3">
+        <span class="font-bold text-sm text-gray-600">PROFESSOR:</span>
+        <input class="flex-1 border-b bg-transparent focus:outline-none">
+      </div>
+
+      <div class="flex gap-2 w-1/3">
+        <span class="font-bold text-sm text-gray-600">CREF:</span>
+        <input class="flex-1 border-b bg-transparent focus:outline-none">
+      </div>
+    </div>
+  </div>
+
+  <img src="logo-novaforma.png" class="brand-logo"
+       onerror="this.src='logo-novaforma.jpg'">
+</header>
+
+<!-- DADOS -->
+<section class="flex flex-wrap gap-4 mb-6 bg-white/80 p-3 rounded border">
+  <div class="w-1/3">
+    <label class="text-xs font-bold uppercase">Aluno(a)</label>
+    <input id="aluno-nome" class="w-full border-b bg-transparent" oninput="updatePdfName(this.value)">
+  </div>
+  <div class="flex-1">
+    <label class="text-xs font-bold uppercase">Idade</label>
+    <input class="w-full border-b bg-transparent">
+  </div>
+  <div class="flex-1">
+    <label class="text-xs font-bold uppercase">Início</label>
+    <input type="date" class="w-full border-b bg-transparent">
+  </div>
+  <div class="flex-1">
+    <label class="text-xs font-bold uppercase">Validade</label>
+    <input placeholder="8 semanas" class="w-full border-b bg-transparent">
+  </div>
+  <div class="w-full">
+    <label class="text-xs font-bold uppercase">Objetivo</label>
+    <input class="w-full border-b bg-transparent">
+  </div>
+</section>
+
+<!-- TREINOS -->
+<div id="workouts-container"></div>
+
+<div class="text-center my-8 no-print">
+  <button onclick="addWorkoutSection()" class="bg-brand-dark text-white py-3 px-6 rounded shadow flex gap-2 mx-auto">
+    <i class="fas fa-plus-circle text-brand-orange"></i> Adicionar Treino
+  </button>
+</div>
+
+<section class="mt-4 pt-4 border-t">
+  <h3 class="font-bold text-sm">
+    <i class="fas fa-comment-alt text-brand-orange"></i> OBSERVAÇÕES
+  </h3>
+  <textarea class="w-full h-24 border rounded-lg p-2 bg-white/60"></textarea>
+</section>
+
+</div>
+</div>
+
+<script>
+/* =========================
+   FUNÇÕES ORIGINAIS
+========================= */
+
+function setBrandImages(){
+  const bg=document.getElementById('bg-layer')
+  const img=new Image()
+  img.src='background.png'
+  img.onload=()=>bg.style.backgroundImage="url('background.png')"
+  img.onerror=()=>bg.style.backgroundImage="url('background.jpg')"
+}
+
+function updatePdfName(name){
+  if(name.trim()){
+    document.title = 'Treino - ' + name
+  }else{
+    document.title = 'Treino - Nova Forma'
+  }
+}
+
+let workoutCount=0
+
+function addWorkoutSection(){
+  workoutCount++
+  const letter=String.fromCharCode(64+workoutCount)
+  const c=document.getElementById('workouts-container')
+  const s=document.createElement('div')
+
+  s.className='workout-section mb-6 bg-white border rounded'
+  s.innerHTML=`
+  <div class="bg-brand-dark text-white p-2 flex justify-between items-center rounded-t">
+    <div class="flex gap-2 w-full">
+      <span class="font-bold text-brand-orange">${letter}</span>
+      <input placeholder="Título do treino" class="bg-transparent w-full font-bold">
+    </div>
+    <button onclick="this.closest('.workout-section').remove()" class="no-print">✕</button>
+  </div>
+
+  <table class="w-full">
+    <thead>
+      <tr>
+        <th style="width:38%">Exercício</th>
+        <th style="width:7%">Séries</th>
+        <th style="width:7%">Reps</th>
+        <th style="width:7%">Tipo</th>
+        <th style="width:7%">Int</th>
+        <th style="width:27%">Obs</th>
+        <th class="no-print" style="width:3%"></th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="text-center p-2 no-print">
+    <button onclick="addExercise(this)" class="text-brand-orange text-sm font-bold">
+      + Add exercício
+    </button>
+  </div>
+  `
+  c.appendChild(s)
+  addExercise(s.querySelector('button'))
+}
+
+function addExercise(btn){
+  const tbody=btn.closest('.workout-section').querySelector('tbody')
+  const r=document.createElement('tr')
+  r.innerHTML=`
+  <td><input class="w-full bg-transparent" placeholder="Nome do exercício"></td>
+  <td><input class="w-full text-center bg-transparent" placeholder="3"></td>
+  <td><input class="w-full text-center bg-transparent" placeholder="12"></td>
+  <td><input class="w-full text-center bg-transparent" placeholder="20"></td>
+  <td><input class="w-full text-center bg-transparent" placeholder="60s"></td>
+  <td><input class="w-full bg-transparent" placeholder="Observações"></td>
+  <td class="no-print text-center">
+    <button onclick="this.closest('tr').remove()">✕</button>
+  </td>`
+  tbody.appendChild(r)
+}
+
+/* =========================
+   NOVAS FUNCIONALIDADES
+========================= */
+
+function gerarPdf(){
+  window.print()
+  setTimeout(()=>{
+    if(confirm('Deseja iniciar um novo treino agora?')){
+      novoTreino()
+    }
+  },500)
+}
+
+function novoTreino(){
+  if(!confirm('Isso irá apagar todos os dados atuais. Continuar?')) return
+  document.querySelectorAll('input, textarea').forEach(el=>el.value='')
+  document.getElementById('workouts-container').innerHTML=''
+  workoutCount=0
+  addWorkoutSection()
+  document.title='Treino - Nova Forma'
+}
+
+window.onload=()=>{
+  setBrandImages()
+  addWorkoutSection()
+}
+</script>
+
+</body>
+</html>
