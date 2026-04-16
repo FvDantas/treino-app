@@ -51,9 +51,21 @@ body { background:#f5f5f5; }
   background:rgba(255,255,255,.4);
   box-shadow:0 4px 6px rgba(0,0,0,.1);
 }
+/* ===== FONTE MAIOR E NEGRITO NAS TABELAS ===== */
+table, table input, table td, table th {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
 
-/* === TABELA / INPUTS MAIS MODERNOS === */
-table { font-size: 14px; }
+table input {
+  font-weight: 600 !important;
+}
+
+table th {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  background-color: #f8f9fa;
+}
 
 table input{
   border-radius:8px;
@@ -72,6 +84,20 @@ table input:focus{
   .page-container{margin:0;padding:1cm;box-shadow:none;background:transparent}
   .workout-section{break-inside:avoid;page-break-inside:avoid}
   table,th,td{border:1px solid #000;border-collapse:collapse}
+  
+  /* Fonte apenas nas células da tabela na impressão */
+  table td, table th, table input {
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    font-family: 'Arial Black', 'Arial', sans-serif !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  
+  table input {
+    border: none !important;
+    padding: 2px !important;
+  }
 }
 </style>
 </head>
@@ -79,20 +105,16 @@ table input:focus{
 <body class="font-sans text-neutral-800">
 
 <!-- BOTÕES -->
-<div class="fixed bottom-6 right-6 no-print flex gap-3">
-
-  <!-- NOVO BOTÃO: NOVO TREINO -->
+<div class="fixed bottom-6 right-6 no-print flex gap-3 z-50">
   <button onclick="novoTreino()"
-    class="bg-gray-700 text-white font-bold py-4 px-6 rounded-full shadow-lg flex gap-2">
+    class="bg-gray-700 text-white font-bold py-4 px-6 rounded-full shadow-lg flex gap-2 hover:bg-gray-800 transition">
     <i class="fas fa-plus"></i> Novo Treino
   </button>
 
-  <!-- BOTÃO ORIGINAL PDF (com função alterada) -->
   <button onclick="gerarPdf()"
-    class="bg-brand-orange text-white font-bold py-4 px-6 rounded-full shadow-lg flex gap-2">
+    class="bg-brand-orange text-white font-bold py-4 px-6 rounded-full shadow-lg flex gap-2 hover:bg-orange-600 transition">
     <i class="fas fa-print"></i> Gerar Treino
   </button>
-
 </div>
 
 <div class="watermark-bg" id="bg-layer"></div>
@@ -150,11 +172,28 @@ table input:focus{
   </div>
 </section>
 
+<!-- SELETOR DE TEMPLATES -->
+<div class="my-4 p-3 bg-white rounded border no-print">
+  <div class="flex flex-wrap gap-2 items-end">
+    <div class="flex-1">
+      <label class="font-bold text-sm block mb-2">
+        <i class="fas fa-file-alt text-brand-orange"></i> Templates Rápidos:
+      </label>
+      <select id="templateSelector" class="w-full p-2 border rounded" onchange="loadTemplate(this.value)">
+        <option value="">-- Selecione um template --</option>
+      </select>
+    </div>
+  </div>
+  <p class="text-xs text-gray-500 mt-2">
+    <i class="fas fa-info-circle"></i> Selecione um dos templates pré-carregados para começar seu treino
+  </p>
+</div>
+
 <!-- TREINOS -->
 <div id="workouts-container"></div>
 
 <div class="text-center my-8 no-print">
-  <button onclick="addWorkoutSection()" class="bg-brand-dark text-white py-3 px-6 rounded shadow flex gap-2 mx-auto">
+  <button onclick="addWorkoutSection()" class="bg-brand-dark text-white py-3 px-6 rounded shadow flex gap-2 mx-auto hover:bg-black transition">
     <i class="fas fa-plus-circle text-brand-orange"></i> Adicionar Treino
   </button>
 </div>
@@ -166,46 +205,343 @@ table input:focus{
   <textarea class="w-full h-60 border rounded-lg p-2 bg-white/60"></textarea>
 </section>
 
+<!-- SEÇÃO DE ALONGAMENTOS COM IMAGENS - OTIMIZADA PARA IMPRESSÃO -->
+<section class="mt-6 pt-4 border-t border-gray-300 print-block">
+  <h3 class="font-bold text-lg mb-3 flex items-center gap-2">
+    <i class="fas fa-hand-peace text-brand-orange"></i> 
+    ALONGAMENTOS RECOMENDADOS
+  </h3>
+  <div class="bg-white rounded-lg p-4 border">
+    <p class="text-sm font-semibold mb-3">Execute os alongamentos abaixo após o treino:</p>
+    
+    <!-- Grid que funciona tanto na tela quanto na impressão -->
+    <div class="alongamentos-grid">
+      
+      <div class="alongamento-item">
+        <img src="alongamento-quadriceps.png" class="alongamento-img" 
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+        <p class="alongamento-nome">Quadríceps</p>
+        <p class="text-xs text-gray-500 hidden">(imagem não disponível)</p>
+      </div>
+      
+      <div class="alongamento-item">
+        <img src="alongamento-posterior.png" class="alongamento-img"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+        <p class="alongamento-nome">Posterior</p>
+        <p class="text-xs text-gray-500 hidden">(imagem não disponível)</p>
+      </div>
+      
+      <div class="alongamento-item">
+        <img src="alongamento-gluteos.png" class="alongamento-img"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+        <p class="alongamento-nome">Glúteos</p>
+        <p class="text-xs text-gray-500 hidden">(imagem não disponível)</p>
+      </div>
+      
+      <div class="alongamento-item">
+        <img src="alongamento-peitoral.png" class="alongamento-img"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+        <p class="alongamento-nome">Peitoral</p>
+        <p class="text-xs text-gray-500 hidden">(imagem não disponível)</p>
+      </div>
+      
+      <div class="alongamento-item">
+        <img src="alongamento-costas.png" class="alongamento-img"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+        <p class="alongamento-nome">Costas</p>
+        <p class="text-xs text-gray-500 hidden">(imagem não disponível)</p>
+      </div>
+      
+      <div class="alongamento-item">
+        <img src="alongamento-ombros.png" class="alongamento-img"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+        <p class="alongamento-nome">Ombros</p>
+        <p class="text-xs text-gray-500 hidden">(imagem não disponível)</p>
+      </div>
+      
+      <div class="alongamento-item">
+        <img src="alongamento-triceps.png" class="alongamento-img"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+        <p class="alongamento-nome">Tríceps</p>
+        <p class="text-xs text-gray-500 hidden">(imagem não disponível)</p>
+      </div>
+      
+      <div class="alongamento-item">
+        <img src="alongamento-panturrilha.png" class="alongamento-img"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+        <p class="alongamento-nome">Panturrilha</p>
+        <p class="text-xs text-gray-500 hidden">(imagem não disponível)</p>
+      </div>
+      
+    </div>
+    
+    <div class="text-center mt-4 pt-2 border-t">
+      <i class="fas fa-clock text-brand-orange"></i>
+      <p class="text-xs text-gray-500 mt-1">Manter cada posição por 15-30 segundos</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Estilos para a grid de alongamentos - funciona na tela E na impressão */
+  .alongamentos-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    text-align: center;
+  }
+  
+  .alongamento-img {
+    width: 100%;
+    max-width: 100px;
+    height: auto;
+    margin: 0 auto 0.5rem auto;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+  }
+  
+  .alongamento-nome {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  /* Para telas menores que 768px (tablet/celular) */
+  @media (max-width: 768px) {
+    .alongamentos-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+  }
+  
+  /* Para impressão/PDF - mantém 4 colunas */
+  @media print {
+    .alongamentos-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 0.5rem !important;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    
+    .alongamento-img {
+      max-width: 80px;
+    }
+    
+    .alongamento-nome {
+      font-size: 10px;
+    }
+    
+    .print-block {
+      display: block !important;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }
+</style>
+
 </div>
 </div>
 
 <script>
 /* =========================
-   FUNÇÕES ORIGINAIS
+   BIBLIOTECA DE TEMPLATES FIXOS (COM MÚLTIPLOS TREINOS)
+========================= */
+
+const FIXED_TEMPLATES = {
+  "treino_01_simples_ab": {
+    name: "TREINO SIMPLES A-B - MULHER",
+    workouts: [
+      {
+        letter: "A",
+        title: "Quadríceps / Panturrilhas / Peito / Tríceps/ Abdominais",
+        exercises: [
+          { exercicio: "LEG 180°", series: "3", repeticoes: "12", tipo: "A", intervalo: "60s", obs: "Quadríceps" },
+          { exercicio: "EXTENSORA", series: "3", repeticoes: "12", tipo: "A", intervalo: "60s", obs: "Quadríceps" },
+          { exercicio: "FLEXORA SENTADA", series: "3", repeticoes: "12", tipo: "A", intervalo: "60s", obs: "Quadríceps" },
+          { exercicio: "ADUTORA EM PÉ APOLLETE", series: "3", repeticoes: "15", tipo: "A", intervalo: "45s", obs: "Adutora" },
+          { exercicio: "PANTURRILHA EM PÉ C/ HALTERES", series: "3", repeticoes: "20", tipo: "A", intervalo: "45s", obs: "Panturrilha" },
+          { exercicio: "PANTURRILHA SENTADA", series: "3", repeticoes: "20", tipo: "A", intervalo: "45s", obs: "Panturrilha" },
+          { exercicio: "VOADOR DIRETO", series: "3", repeticoes: "12", tipo: "A", intervalo: "60s", obs: "Peito" },
+          { exercicio: "SUPINO RETO", series: "3", repeticoes: "12", tipo: "A", intervalo: "60s", obs: "Peito" },
+          { exercicio: "PULLEY", series: "3", repeticoes: "12", tipo: "A", intervalo: "60s", obs: "Tríceps" },
+          { exercicio: "SUPERIOR", series: "3", repeticoes: "20", tipo: "A", intervalo: "45s", obs: "Abdominais" }
+        ]
+      },
+      {
+        letter: "B",
+        title: "Glúteos / Dorsal / Ombro / Bíceps/ Abdominais",
+        exercises: [
+          { exercicio: "ABDUTORA SENTADA", series: "3", repeticoes: "15", tipo: "B", intervalo: "45s", obs: "Glúteo" },
+          { exercicio: "GLÚTEO CANELEIRA", series: "3", repeticoes: "15", tipo: "B", intervalo: "45s", obs: "Glúteo" },
+          { exercicio: "GLÚTEO EM PÉ - APOLLETE", series: "3", repeticoes: "15", tipo: "B", intervalo: "45s", obs: "Glúteo" },
+          { exercicio: "PUXADA FRENTE ABERTA", series: "3", repeticoes: "12", tipo: "B", intervalo: "60s", obs: "Costas" },
+          { exercicio: "REMADA SENTADA", series: "3", repeticoes: "12", tipo: "B", intervalo: "60s", obs: "Costas" },
+          { exercicio: "DESENVOLVIMENTO LIVRE", series: "3", repeticoes: "12", tipo: "B", intervalo: "60s", obs: "Ombro" },
+          { exercicio: "ROSCA DIRETA NO CROSS", series: "3", repeticoes: "12", tipo: "B", intervalo: "60s", obs: "Bíceps" },
+          { exercicio: "INFERIOR", series: "3", repeticoes: "20", tipo: "B", intervalo: "45s", obs: "Abdominais" }
+        ]
+      }
+    ]
+  }
+};
+
+
+// Atualizar dropdown com todos os templates
+function updateTemplateDropdown() {
+  const select = document.getElementById('templateSelector');
+  
+  while (select.options.length > 1) {
+    select.remove(1);
+  }
+  
+  const fixedGroup = document.createElement('optgroup');
+  fixedGroup.label = '📋 TREINOS BASE';
+  
+  Object.keys(FIXED_TEMPLATES).forEach(key => {
+    const option = document.createElement('option');
+    option.value = key;
+    option.textContent = `🏋️ ${FIXED_TEMPLATES[key].name}`;
+    fixedGroup.appendChild(option);
+  });
+  select.appendChild(fixedGroup);
+}
+
+/* =========================
+   FUNÇÃO PARA CARREGAR TEMPLATE
+========================= */
+
+function loadTemplate(templateId) {
+  if (!templateId) return;
+  
+  const template = FIXED_TEMPLATES[templateId];
+  
+  if (!template) {
+    alert('Template não encontrado!');
+    document.getElementById('templateSelector').value = '';
+    return;
+  }
+  
+  if (!confirm(`Carregar "${template.name}" irá substituir o treino atual. Deseja continuar?`)) {
+    document.getElementById('templateSelector').value = '';
+    return;
+  }
+  
+  document.getElementById('workouts-container').innerHTML = '';
+  workoutCount = 0;
+  
+  if (template.workouts && Array.isArray(template.workouts)) {
+    template.workouts.forEach((workout, index) => {
+      workoutCount++;
+      const letter = workout.letter || String.fromCharCode(65 + index);
+      addWorkoutSectionWithData(letter, workout.title, workout.exercises);
+    });
+  } else {
+    alert('Formato de template inválido!');
+    document.getElementById('workouts-container').innerHTML = '';
+    workoutCount = 0;
+    addWorkoutSection();
+  }
+  
+  document.getElementById('templateSelector').value = '';
+}
+
+function addWorkoutSectionWithData(letter, title, exercises) {
+  const c = document.getElementById('workouts-container');
+  const s = document.createElement('div');
+
+  s.className = 'workout-section mb-6 bg-white border rounded';
+  s.innerHTML = `
+  <div class="bg-brand-dark text-white p-2 flex justify-between items-center rounded-t">
+    <div class="flex gap-2 w-full">
+      <span class="font-bold text-brand-orange">${escapeHtml(letter)}</span>
+      <input placeholder="Título do treino" class="bg-transparent w-full font-bold focus:outline-none text-white placeholder-gray-500" value="${escapeHtml(title)}">
+    </div>
+    <button onclick="this.closest('.workout-section').remove()" class="no-print text-gray-400 hover:text-white">✕</button>
+  </div>
+
+  <table class="w-full">
+    <thead>
+      <tr>
+        <th style="width:38%">Exercício</th>
+        <th style="width:7%">Séries</th>
+        <th style="width:9%">Reps</th>
+        <th style="width:7%">Tipo</th>
+        <th style="width:7%">Int</th>
+        <th style="width:25%">Obs</th>
+        <th class="no-print" style="width:3%"></th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="text-center p-2 no-print">
+    <button onclick="addExercise(this)" class="text-brand-orange text-sm font-bold hover:underline">
+      + Add exercício
+    </button>
+  </div>
+  `;
+  c.appendChild(s);
+  
+  const tbody = s.querySelector('tbody');
+  exercises.forEach(ex => {
+    const row = document.createElement('tr');
+    row.className = 'align-top hover:bg-gray-50 transition-colors';
+    row.innerHTML = `
+      <td class="p-1"><input class="w-full bg-transparent font-semibold" placeholder="Nome do exercício" value="${escapeHtml(ex.exercicio)}"></td>
+      <td class="p-1"><input class="w-full text-center bg-transparent font-semibold" placeholder="3" value="${escapeHtml(ex.series)}"></td>
+      <td class="p-1"><input class="w-full text-center bg-transparent font-semibold" placeholder="12" value="${escapeHtml(ex.repeticoes)}"></td>
+      <td class="p-1"><input class="w-full text-center bg-transparent font-semibold" placeholder="20" value="${escapeHtml(ex.tipo)}"></td>
+      <td class="p-1"><input class="w-full text-center bg-transparent font-semibold" placeholder="60s" value="${escapeHtml(ex.intervalo)}"></td>
+      <td class="p-1"><input class="w-full bg-transparent font-semibold" placeholder="Observações" value="${escapeHtml(ex.obs)}"></td>
+      <td class="no-print text-center align-middle"><button onclick="this.closest('tr').remove()" class="text-gray-400 hover:text-red-500">✕</button></td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+// Função para escapar HTML
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text || '';
+  return div.innerHTML;
+}
+
+/* =========================
+   FUNÇÕES ORIGINAIS (MODIFICADAS)
 ========================= */
 
 function setBrandImages(){
-  const bg=document.getElementById('bg-layer')
-  const img=new Image()
-  img.src='background.png'
-  img.onload=()=>bg.style.backgroundImage="url('background.png')"
-  img.onerror=()=>bg.style.backgroundImage="url('background.jpg')"
+  const bg=document.getElementById('bg-layer');
+  const img=new Image();
+  img.src='background.png';
+  img.onload=()=>bg.style.backgroundImage="url('background.png')";
+  img.onerror=()=>bg.style.backgroundImage="url('background.jpg')";
 }
 
 function updatePdfName(name){
   if(name.trim()){
-    document.title = 'Treino - ' + name
+    document.title = 'Treino - ' + name;
   }else{
-    document.title = 'Treino - Nova Forma'
+    document.title = 'Treino - Nova Forma';
   }
 }
 
-let workoutCount=0
+let workoutCount=0;
 
 function addWorkoutSection(){
-  workoutCount++
-  const letter=String.fromCharCode(64+workoutCount)
-  const c=document.getElementById('workouts-container')
-  const s=document.createElement('div')
+  workoutCount++;
+  const letter=String.fromCharCode(64+workoutCount);
+  const c=document.getElementById('workouts-container');
+  const s=document.createElement('div');
 
-  s.className='workout-section mb-6 bg-white border rounded'
+  s.className='workout-section mb-6 bg-white border rounded';
   s.innerHTML=`
   <div class="bg-brand-dark text-white p-2 flex justify-between items-center rounded-t">
     <div class="flex gap-2 w-full">
       <span class="font-bold text-brand-orange">${letter}</span>
-      <input placeholder="Título do treino" class="bg-transparent w-full font-bold">
+      <input placeholder="Título do treino" class="bg-transparent w-full font-bold focus:outline-none text-white placeholder-gray-500">
     </div>
-    <button onclick="this.closest('.workout-section').remove()" class="no-print">✕</button>
+    <button onclick="this.closest('.workout-section').remove()" class="no-print text-gray-400 hover:text-white">✕</button>
   </div>
 
   <table class="w-full">
@@ -221,62 +557,57 @@ function addWorkoutSection(){
       </tr>
     </thead>
     <tbody></tbody>
-  </table>
+    </table>
 
   <div class="text-center p-2 no-print">
-    <button onclick="addExercise(this)" class="text-brand-orange text-sm font-bold">
+    <button onclick="addExercise(this)" class="text-brand-orange text-sm font-bold hover:underline">
       + Add exercício
     </button>
   </div>
-  `
-  c.appendChild(s)
-  addExercise(s.querySelector('button'))
+  `;
+  c.appendChild(s);
+  addExercise(s.querySelector('button'));
 }
 
 function addExercise(btn){
-  const tbody=btn.closest('.workout-section').querySelector('tbody')
-  const r=document.createElement('tr')
+  const tbody=btn.closest('.workout-section').querySelector('tbody');
+  const r=document.createElement('tr');
+  r.className = 'align-top hover:bg-gray-50 transition-colors';
   r.innerHTML=`
-  <td><input class="w-full bg-transparent" placeholder="Nome do exercício"></td>
-  <td><input class="w-full text-center bg-transparent" placeholder="3"></td>
-  <td><input class="w-full text-center bg-transparent" placeholder="12"></td>
-  <td><input class="w-full text-center bg-transparent" placeholder="20"></td>
-  <td><input class="w-full text-center bg-transparent" placeholder="60s"></td>
-  <td><input class="w-full bg-transparent" placeholder="Observações"></td>
-  <td class="no-print text-center">
-    <button onclick="this.closest('tr').remove()">✕</button>
-  </td>`
-  tbody.appendChild(r)
+  <td class="p-1"><input class="w-full bg-transparent font-semibold" placeholder="Nome do exercício"></td>
+  <td class="p-1"><input class="w-full text-center bg-transparent font-semibold" placeholder="3"></td>
+  <td class="p-1"><input class="w-full text-center bg-transparent font-semibold" placeholder="12"></td>
+  <td class="p-1"><input class="w-full text-center bg-transparent font-semibold" placeholder="20"></td>
+  <td class="p-1"><input class="w-full text-center bg-transparent font-semibold" placeholder="60s"></td>
+  <td class="p-1"><input class="w-full bg-transparent font-semibold" placeholder="Observações"></td>
+  <td class="no-print text-center align-middle"><button onclick="this.closest('tr').remove()" class="text-gray-400 hover:text-red-500">✕</button></td>`;
+  tbody.appendChild(r);
 }
 
-/* =========================
-   NOVAS FUNCIONALIDADES
-========================= */
-
 function gerarPdf(){
-  window.print()
+  window.print();
   setTimeout(()=>{
     if(confirm('Deseja iniciar um novo treino agora?')){
-      novoTreino()
+      novoTreino();
     }
-  },500)
+  },500);
 }
 
 function novoTreino(){
-  if(!confirm('Isso irá apagar todos os dados atuais. Continuar?')) return
-  document.querySelectorAll('input, textarea').forEach(el=>el.value='')
-  document.getElementById('workouts-container').innerHTML=''
-  workoutCount=0
-  addWorkoutSection()
-  document.title='Treino - Nova Forma'
+  if(!confirm('Isso irá apagar todos os dados atuais. Continuar?')) return;
+  document.querySelectorAll('input, textarea').forEach(el=>el.value='');
+  document.getElementById('workouts-container').innerHTML='';
+  workoutCount=0;
+  addWorkoutSection();
+  document.title='Treino - Nova Forma';
 }
 
 window.onload=()=>{
-  setBrandImages()
-  addWorkoutSection()
+  setBrandImages();
+  addWorkoutSection();
+  updateTemplateDropdown();
 }
 </script>
 
 </body>
 </html>
-
